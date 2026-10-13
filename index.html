@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grade Calculator</title>
+<style>
+:root{--bg:#020617;--card:#0d1526;--card2:#1b2638;--line:#1e293b;--ink:#f1f5f9;--mute:#94a3b8;--acc:#ff7a59}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Inter,system-ui,"Segoe UI",sans-serif}
+#app{max-width:1100px;margin:0 auto;padding:16px}
+button,select,input{font:inherit;color:var(--ink)}
+button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 16px;cursor:pointer}
+button:hover{background:var(--card2)}button.p{background:var(--acc);border-color:var(--acc);color:#111}
+button.danger{color:#ff6b6b}button.x{border:0;background:none;color:var(--mute);padding:4px 8px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.top{text-align:center;margin-bottom:20px}
+.top select,.pill{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px}
+.pill{display:inline-block;font-size:14px;border-radius:999px;padding:6px 14px}
+.cls,.item{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin:0 auto 20px}
+.cls{max-width:1050px;cursor:pointer}.cls:hover{background:var(--card2)}
+.item{max-width:900px;border-radius:14px}
+.cls h2{margin:0 0 10px;font-size:26px;font-weight:400}.item h3{margin:0 0 8px;font-size:20px;font-weight:400}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ch{background:var(--card2);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:600;border:0}
+.ch.hy{background:transparent;border:1px solid var(--line)}
+select.ch{color:#fff;padding:3px 8px}
+.gr{display:flex;align-items:center;gap:12px;font-size:26px;white-space:nowrap}
+.bar{height:8px;width:min(350px,100%);background:#374151;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px}
+.add{border-style:dashed;text-align:center;display:block;width:100%;max-width:1050px;margin:0 auto;padding:18px;border-radius:16px}
+.back{cursor:pointer;color:var(--mute);margin-bottom:8px;display:inline-block}
+.center{text-align:center;margin-bottom:10px}
+.sticky{position:sticky;top:0;z-index:5;background:var(--bg)}
+.title{display:flex;justify-content:space-between;align-items:baseline;font-size:32px;padding:8px 0}
+.chart{width:100%;height:auto;display:block}
+.empty{color:var(--mute);padding:40px;text-align:center}
+.ctl{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:18px 0}.ctl label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.ctl .sp{flex:1}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px;width:fit-content;max-width:100%;margin:0 auto 24px}
+.tabs button{border:0;background:none;color:var(--mute);display:flex;gap:8px;align-items:center}
+.tabs button.on{background:var(--card2);color:var(--ink)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.nums{display:flex;gap:12px;align-items:center;justify-content:flex-end;margin-bottom:10px;font-size:20px}
+.up{color:#00c853}.dn{color:#ff4d5a}
+input.nm,input.num,input.dt,select.nm{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+input.nm{width:min(260px,100%);margin-bottom:8px}input.num{width:80px;padding:8px 10px}input.dt{padding:2px 8px}
+.card{max-width:900px;margin:0 auto 20px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.row{display:flex;gap:12px;align-items:center;margin:8px 0;flex-wrap:wrap}.row .nm{margin:0}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:22px;width:min(440px,92vw)}
+dialog::backdrop{background:#000a}dialog label{display:block;margin:10px 0;color:var(--mute);font-size:14px}
+dialog input,dialog select{display:block;width:100%;margin-top:4px;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}.res{margin-top:12px;padding:12px;border-radius:10px;background:var(--card2)}
+#tip{position:fixed;display:none;pointer-events:none;background:#0b1220;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px;z-index:20}
+.title{position:sticky;top:0;z-index:6;background:var(--bg);height:60px;padding:0;align-items:center;border-bottom:1px solid var(--line)}
+.pinchart{position:sticky;top:60px;z-index:5;background:var(--bg)}
+.semb{display:flex;gap:8px;justify-content:center;margin-top:10px}.semb button{padding:5px 12px;font-size:14px}
+.cls h2{margin:0}.lb{font-size:18px;margin-bottom:8px}
+.item.sel{border-color:var(--acc)}.item[data-act=pick]{cursor:pointer;border-color:#fff6}
+</style>
+</head>
+<body>
+<div id="app"></div><dialog id="dlg"></dialog><div id="tip"></div>
+<script>
+const KEY="gradecalc.v2";
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+S=S||{};
+if(!S.sems)S.sems=S.classes?[{id:"Semester 1",name:"Semester 1"},{id:"Semester 2",name:"Semester 2"}]:[{id:"s1",name:"Semester 1"},{id:"s2",name:"Semester 2"}];
+if(!S.classes)S.classes=[];
+S.sems=S.sems.slice(0,2);
+if(!S.sems.some(x=>x.id===S.sem))S.sem=S.sems[0].id;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const fresh=()=>({on:false,edit:false,over:{},hyps:[],filter:"all",pin:false,tc:null});
+let H=fresh();
+const $=s=>document.querySelector(s),dlg=$("#dlg");
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+const PAL=["#f43f5e","#84cc16","#06b6d4","#8b5cf6","#ec4899","#f59e0b","#14b8a6","#6366f1"];
+const LET=[[93,"A"],[90,"A-"],[87,"B+"],[83,"B"],[80,"B-"],[77,"C+"],[73,"C"],[70,"C-"],[67,"D+"],[63,"D"],[60,"D-"],[0,"F"]];
+const r=(n,d=2)=>+n.toFixed(d);
+const letter=g=>g==null?"":LET.find(l=>r(g)>=l[0])[1];
+const col=g=>g==null?"#334155":g>=90?"#00c853":g>=80?"#f5b300":"#ff2d3d";
+const fd=d=>{const[y,m,x]=(d||today()).split("-");return`${+m}/${+x}/${y.slice(2)}`};
+const cur=()=>S.classes.find(c=>c.id===S.sel);
+const cc=(c,id)=>PAL[Math.max(0,c.cats.findIndex(k=>k.id===id))%PAL.length];
+
+// Grade: weighted by category when any weight is set, otherwise total points.
+const gd=i=>String(i.e??"").trim()!==""&&!isNaN(+i.e)&&+i.p>0;
+function G(c,L){L=L.filter(gd);
+  let E=0,P=0,tw=0,s=0;
+  c.cats.forEach(k=>{let e=0,p=0;L.forEach(i=>{if(i.cat===k.id){e+=+i.e||0;p+=+i.p||0}});E+=e;P+=p;if(p>0){tw+=k.w;s+=k.w*e/p}});
+  return c.cats.some(k=>k.w>0)?(tw>0?s/tw*100:null):(P>0?E/P*100:null);
+}
+function eff(c){
+  const l=c.items.map(i=>{const o=H.on&&H.over[i.id];return o?{...i,e:o.e,p:o.p}:i});
+  return H.on?l.concat(H.hyps.map(h=>({...h,hyp:1}))):l;
+}
+
+function home(){
+  const cs=S.classes.filter(c=>c.sem===S.sem);
+  return`<div class="top"><select id="sem">${S.sems.map(s=>`<option value="${s.id}" ${s.id===S.sem?"selected":""}>${esc(s.name)}</option>`).join("")}</select>
+  </div>
+  ${cs.map(c=>{const g=G(c,c.items);
+    return`<div class="cls" data-act="open" data-id="${c.id}"><h2>${esc(c.name)}</h2>
+    <div class="gr">${g==null?"No grades yet":`${letter(g)} ${r(g)}%`}<div class="bar"><i style="width:${g==null?0:Math.min(g,100)}%;background:${col(g)}"></i></div>
+    <button class="x" data-act="editclass" data-id="${c.id}" title="Rename class">✎</button><button class="x" data-act="delclass" data-id="${c.id}" title="Delete class">✕</button></div></div>`}).join("")||`<div class="empty">No classes in this semester yet.</div>`}
+  <button class="add" data-act="addclass">+ Add class</button>`;
+}
+
+function chart(c,L){
+  const s=[...L].filter(gd).sort((a,b)=>(a.date||"")<(b.date||"")?-1:(a.date||"")>(b.date||"")?1:0),pts=[];
+  s.forEach((it,j)=>{const g=G(c,s.slice(0,j+1));if(g!=null)pts.push({g,it})});
+  if(pts.length<2)return`<div class="empty">Add at least two graded assignments to see your grade trend.</div>`;
+  const W=1000,HH=300,l=36,rt=12,t=12,b=28,n=pts.length;
+  const T=pts.map(p=>new Date(p.it.date||today()).getTime()),t0=T[0],t1=T[n-1];
+  const X=j=>l+(t1>t0?(T[j]-t0)/(t1-t0):j/(n-1))*(W-l-rt);
+  const gs=pts.map(p=>p.g),lo=Math.floor(Math.min(...gs))-1,st=Math.max(1,Math.ceil((Math.ceil(Math.max(...gs))+1-lo)/4));
+  const Y=g=>t+(1-(g-lo)/(st*4))*(HH-t-b);
+  const line=pts.map((p,j)=>`${X(j)},${Y(p.g)}`).join("L");
+  let o=`<svg class="chart" viewBox="0 0 ${W} ${HH}"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a59" stop-opacity=".4"/><stop offset="1" stop-color="#ff7a59" stop-opacity=".03"/></linearGradient></defs>`;
+  for(let k=0;k<5;k++){const v=lo+st*k;o+=`<line x1="${l}" x2="${W-rt}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1e293b"/><text x="${l-6}" y="${Y(v)+4}" fill="#94a3b8" font-size="12" text-anchor="end">${v}</text>`}
+  if(t1>t0)for(let k=0;k<6;k++){const d=new Date(t0+(t1-t0)*k/5).toISOString().slice(5,10).replace(/^0/,"").replace("-0","/").replace("-","/");o+=`<text x="${l+(W-l-rt)*k/5}" y="${HH-8}" fill="#94a3b8" font-size="12" text-anchor="middle">${d}</text>`}
+  o+=`<path d="M${line}L${X(n-1)},${HH-b}L${X(0)},${HH-b}Z" fill="url(#ag)"/><path d="M${line}" fill="none" stroke="#ff7a59" stroke-width="2.5"/>`;
+  pts.forEach((p,j)=>{const dl=new Date((p.it.date||today())+"T00:00").toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
+    o+=`<circle cx="${X(j)}" cy="${Y(p.g)}" r="${p.it.hyp?6:4.5}" fill="${p.it.hyp?"#fff":"#ff7a59"}" data-t="${esc(dl)}|${r(p.g,3)}%|${esc(p.it.n)}"/>`});
+  return o+"</svg>";
+}
+
+function row(c,i,L){
+  const hyp=!!i.hyp,ed=hyp||!H.on,sc=true;
+  const all=G(c,L),wo=G(c,L.filter(x=>x.id!==i.id)),imp=gd(i)&&all!=null&&wo!=null?all-wo:null;
+  const pc=gd(i)?i.e/i.p*100:null,d=`data-id="${i.id}" ${hyp?'data-h="1"':""}`;
+  const k=c.cats.find(k=>k.id===i.cat),cs=i.cat?cc(c,i.cat):"#64748b";
+  const catEl=ed?`<select class="ch" data-k="cat" ${d} style="background:color-mix(in srgb,${cs} 35%,#0b1220)"><option value="" ${i.cat?"":"selected"}>Category</option>${c.cats.map(x=>`<option value="${x.id}" ${x.id===i.cat?"selected":""}>${esc(x.name)}</option>`).join("")}</select>`
+    :`<span class="ch" style="background:color-mix(in srgb,${cs} 35%,#0b1220)">${esc(k?k.name:"")}</span>`;
+  return`<div class="item${H.tc&&H.tc.sel===i.id?" sel":""}"${H.tc&&H.tc.picking&&i.hyp?` data-act="pick" data-id="${i.id}"`:""}><div>
+    ${ed?`<input class="nm" data-k="n" ${d} value="${esc(i.n)}">`:H.on?`<input class="nm" readonly value="${esc(i.n)}">`:`<h3>${esc(i.n)}</h3>`}
+    <div class="chips">${hyp?`<span class="ch hy">Hypothetical</span>`:""}${catEl}
+    ${!H.on&&!hyp?`<input type="date" class="dt" data-k="date" ${d} value="${i.date||""}">`:`<span class="ch">${fd(i.date)}</span>`}
+    ${ed?`<button class="x" data-act="${hyp?"hypdel":"itemdel"}" data-id="${i.id}" title="Delete">✕</button>`:""}</div></div>
+    <div style="width:min(350px,100%)"><div class="nums">${imp!=null?`<span class="${imp>=0?"up":"dn"}">${imp>=0?"+":""}${r(imp)}%</span>`:""}
+    ${pc!=null?`<span>${r(pc)}%</span>`:""}
+    ${sc?`<input inputmode="decimal" placeholder="Score" class="num" data-k="e" ${d} value="${i.e??""}"> / <input inputmode="decimal" placeholder="Out of" class="num" data-k="p" ${d} value="${i.p??""}">`:`<span>${r(+i.e||0)}/${r(+i.p||0)}</span>`}</div>
+    <div class="bar"><i style="width:${pc==null?0:Math.min(pc,100)}%;background:${col(pc)}"></i></div></div></div>`;
+}
+
+function classView(c){
+  const L=eff(c),g=G(c,L),ts=H.tc?tsolve(c,L):null;
+  const show=i=>H.filter==="all"||i.cat===H.filter;
+  const hyps=L.filter(i=>i.hyp&&show(i)).reverse();
+  const reals=L.filter(i=>!i.hyp&&show(i)).sort((a,b)=>(a.date||"")<(b.date||"")?-1:1);
+  return`<div class="back" data-act="home">← All classes</div><div class="center"><span class="pill">Saved on this device</span></div>
+  <div class="title"><span>${esc(c.name)}</span><span>${g==null?"—":H.on?r(g,3)+"%":letter(g)+" "+r(g)+"%"}</span></div>
+  <div class="${H.pin?"pinchart":""}">${chart(c,L)}</div>
+  <div class="ctl"><label><input type="checkbox" id="hypo" ${H.on?"checked":""}> Hypothetical Mode</label>
+  <label><input type="checkbox" id="edit" ${H.edit?"checked":""}> Edit grades</label>
+  <label><input type="checkbox" id="pin" ${H.pin?"checked":""}> Pin chart to top of screen</label><span class="sp"></span>
+  ${H.on?`<button data-act="reset">Reset</button><button data-act="target">Target Grade Calculator</button><button data-act="hypadd">Add Hypothetical Assignment</button>`:`<button class="p" data-act="itemadd">Add assignment</button>`}</div>
+  ${H.edit?`<div class="card"><b>Category weights</b><div style="color:var(--mute);font-size:14px">Leave all weights at 0 to grade by total points.</div>
+    ${c.cats.map((k,x)=>`<div class="row"><span class="dot" style="background:${PAL[x%PAL.length]}"></span><input class="nm" data-k="cn" data-id="${k.id}" value="${esc(k.name)}">
+    <label>Weight <input inputmode="decimal" class="num" data-k="cw" data-id="${k.id}" value="${k.w}"> %</label><button class="x" data-act="catdel" data-id="${k.id}">✕</button></div>`).join("")}
+    <button data-act="catadd">Add category</button></div>`:""}
+  ${H.tc?`<div class="card"><div class="row" style="justify-content:space-between"><b style="font-size:18px">Target Grade Calculator</b><button class="x" data-act="tclose" title="Close">✕</button></div>
+    <div class="row" style="align-items:end;gap:24px"><div><div class="lb">Target grade</div><input inputmode="decimal" class="num" style="width:110px" data-k="tt" value="${H.tc.target}"> %</div>
+    <div><div class="lb">Target assignment</div><button data-act="tpick">${H.tc.picking?"Click a hypothetical assignment below…":ts?esc(ts.i.n):"Select"}</button></div></div>
+    ${!ts&&!H.hyps.length?`<div class="res">Add a hypothetical assignment, give it a category and max points, then press Select.</div>`:""}${ts?`<div class="res">${ts.html}${ts.x!=null?`<div class="acts"><button data-act="tapply">Fill in this score</button></div>`:""}</div>`:""}</div>`:""}
+  <div class="tabs"><button class="${H.filter==="all"?"on":""}" data-act="filter" data-id="all">All</button>
+  ${c.cats.map((k,x)=>`<button class="${H.filter===k.id?"on":""}" data-act="filter" data-id="${k.id}"><i class="dot" style="background:${PAL[x%PAL.length]}"></i>${esc(k.name)}</button>`).join("")}</div>
+  ${hyps.concat(reals).map(i=>row(c,i,L)).join("")||`<div class="empty">${c.cats.length?"No assignments yet. Click Add assignment.":"Click Edit grades to add a category, then add assignments."}</div>`}`;
+}
+
+function view(){const c=S.sel&&cur();if(S.sel&&!c)S.sel=null;return c?classView(c):home()}
+function render(){$("#app").innerHTML=view()}
+const open=h=>{dlg.innerHTML=h;dlg.showModal()};
+const ask=(t,a,id)=>open(`<p style="margin-top:0">${esc(t)}</p><div class="acts"><button data-act="cancel">Cancel</button><button class="danger" data-act="${a}" data-id="${id}">Delete</button></div>`);
+function classDlg(c){c=c||{};
+  open(`<h3 style="margin-top:0">${c.id?"Rename class":"Add class"}</h3><label>Class name<input id="fn" value="${esc(c.name)}" autofocus></label>
+  <div class="acts"><button data-act="cancel">Cancel</button><button class="p" data-act="saveclass" data-id="${c.id||""}">Save</button></div>`);
+}
+// Score needed on the chosen hypothetical assignment (its category and max points are set by the user).
+function tsolve(c,L){
+  const t=H.tc,i=L.find(x=>x.id===t.sel&&x.hyp);if(!i)return null;
+  const p=+i.p,goal=+t.target,nm=`<b>${esc(i.n)}</b>`;
+  if(!i.cat)return{i,x:null,html:`Choose a category for ${nm}.`};
+  if(!(p>0))return{i,x:null,html:`Enter the max points for ${nm}.`};
+  const sw=e=>G(c,L.map(x=>x.id===i.id?{...x,e}:x)),g0=sw(0),g1=sw(p);let html,x=null;
+  if(g0==null||g1==null||Math.abs(g1-g0)<1e-9)html=`${nm} doesn't change your grade (its category may have no weight).`;
+  else if(g0>=goal)html=`You stay at ${goal}% or higher even with 0/${p} on ${nm} (grade would be ${r(g0)}%).`;
+  else if(g1<goal)html=`Out of reach: ${p}/${p} on ${nm} only gets you to ${r(g1)}%.`;
+  else{x=(goal-g0)/(g1-g0)*p;html=`You need <b>${r(x)} / ${p}</b> (${r(x/p*100,1)}%) on ${nm} to reach ${goal}%.`}
+  return{i,x,html};
+}
+
+document.addEventListener("click",ev=>{
+  const el=ev.target.closest("[data-act]");if(!el)return;
+  const a=el.dataset.act,id=el.dataset.id,c=S.sel&&cur();
+  const A={
+    open(){S.sel=id;H=fresh()},home(){S.sel=null;H=fresh()},
+    addclass(){classDlg()},editclass(){classDlg(S.classes.find(x=>x.id===id))},cancel(){dlg.close()},
+    saveclass(){const n=$("#fn").value.trim()||"Untitled class";
+      if(id)S.classes.find(x=>x.id===id).name=n;else S.classes.push({id:uid(),name:n,sem:S.sem,cats:[{id:uid(),name:"Assignments",w:0}],items:[]});dlg.close()},
+    delclass(){const k=S.classes.find(x=>x.id===id);ask(`Delete "${k.name}"? This permanently removes the class and all of its assignments.`,"delclassok",id)},
+    delclassok(){S.classes=S.classes.filter(x=>x.id!==id);dlg.close()},
+    filter(){H.filter=id},reset(){H.over={};H.hyps=[]},
+    target(){const g=G(c,eff(c));H.tc={target:g==null?90:r(g),sel:null,picking:false}},
+    tclose(){H.tc=null},tpick(){H.tc.picking=true},pick(){H.tc.sel=id;H.tc.picking=false},
+    tapply(){const ts=tsolve(c,eff(c));if(ts&&ts.x!=null)H.hyps.find(x=>x.id===ts.i.id).e=r(ts.x)},
+    hypadd(){H.hyps.push({id:uid(),n:"Hypothetical Assignment",cat:"",date:today(),e:"",p:""})},
+    hypdel(){H.hyps=H.hyps.filter(x=>x.id!==id)},
+    itemadd(){c.items.push({id:uid(),n:"New assignment",cat:"",date:today(),e:"",p:""})},
+    itemdel(){c.items=c.items.filter(x=>x.id!==id)},
+    catadd(){c.cats.push({id:uid(),name:"New category",w:0})},
+    catdel(){ask("Delete this category and every assignment in it?","catdelok",id)},
+    catdelok(){c.cats=c.cats.filter(k=>k.id!==id);c.items=c.items.filter(i=>i.cat!==id);if(H.filter===id)H.filter="all";dlg.close()}
+  };
+  if(!A[a])return;A[a]();save();render();
+});
+// Updates happen live on every keystroke; focus and caret are restored after re-rendering.
+function upd(ev){
+  const t=ev.target,d=t.dataset,txt=t.type==="text"||t.type==="number";
+  if((ev.type==="input"&&!txt)||(ev.type==="change"&&txt))return;
+  if(t.id==="sem")S.sem=t.value;
+  else if(t.id==="hypo"){H.on=t.checked;if(H.on)H.edit=false}
+  else if(t.id==="edit"){H.edit=t.checked;if(H.edit)H.on=false}
+  else if(t.id==="pin")H.pin=t.checked;
+  else if(d.k){const c=cur(),v=(d.k==="e"||d.k==="p")?t.value:(d.k==="cw"||d.k==="tt")?(parseFloat(t.value)||0):t.value;
+    if(d.k==="tt")H.tc.target=v;
+    else if(d.k==="cn"||d.k==="cw"){const k=c.cats.find(x=>x.id===d.id);k[d.k==="cn"?"name":"w"]=v}
+    else if(d.h)H.hyps.find(x=>x.id===d.id)[d.k]=v;
+    else if(!H.on)c.items.find(x=>x.id===d.id)[d.k]=v;
+    else{const it=c.items.find(x=>x.id===d.id),o=H.over[d.id]=H.over[d.id]||{e:it.e,p:it.p};o[d.k]=v}
+  }else return;
+  if(!H.on)H.tc=null;
+  save();
+  const live=txt&&d.k?t:null,ss=live?t.selectionStart:null,tmp=document.createElement("div");
+  tmp.innerHTML=view();
+  if(live){const n=tmp.querySelector(`[data-k="${d.k}"]${d.id?`[data-id="${d.id}"]`:""}${d.h?"[data-h]":":not([data-h])"}`);if(n)n.replaceWith(live)}
+  $("#app").replaceChildren(...tmp.childNodes);
+  if(live){live.focus();try{live.setSelectionRange(ss,ss)}catch(x){}}
+}
+document.addEventListener("input",upd);document.addEventListener("change",upd);
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="fn")dlg.querySelector("[data-act=saveclass]").click()});
+const tip=$("#tip");
+document.addEventListener("mouseover",e=>{const t=e.target.dataset&&e.target.dataset.t;
+  if(!t){tip.style.display="none";return}const[a,b,n]=t.split("|");
+  tip.innerHTML=`${a}<br>${b}<br>${n}`;tip.style.display="block"});
+document.addEventListener("mousemove",e=>{tip.style.left=e.clientX+14+"px";tip.style.top=e.clientY+14+"px"});
+render();
+</script>
+</body>
+</html>
