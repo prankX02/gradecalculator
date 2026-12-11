@@ -78,10 +78,11 @@ input.num{width:66.7px;padding:0 6.7px 0 11.3px}
 .acts{display:flex;gap:5.3px;justify-content:flex-end;margin-top:10.7px}
 dialog{background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:10.7px;padding:14.7px;width:min(306.7px,92vw);font-size:12px}
 dialog::backdrop{background:#000a}dialog label{display:block;margin:6.7px 0;color:var(--mute);font-size:10.7px}
-dialog input[type=text]{display:block;width:100%;margin-top:2.7px;background:var(--in);border:1px solid var(--line2);border-radius:5.3px;padding:6.7px 8px}
+dialog input[type=text],dialog input[type=password]{display:block;width:100%;margin-top:2.7px;background:var(--in);border:1px solid var(--line2);border-radius:5.3px;padding:6.7px 8px}
 dialog button{height:29.3px}dialog hr{border:0;border-top:1px solid var(--line);margin:12px 0}
 .warn{background:#3a1d12;border:1px solid #c2410c;border-radius:6.7px;padding:8px 9.3px;margin:6.7px 0;font-size:10.7px}
 #tip{position:fixed;display:none;pointer-events:none;background:#0b1220;border:1px solid var(--line2);border-radius:5.3px;padding:5.3px 8px;font-size:10.7px;z-index:20}
+dialog select{display:block;width:100%;margin-top:4px;background:var(--in);border:1px solid var(--line2);border-radius:8px;padding:7px 10px}
 </style>
 </head>
 <body>
@@ -92,11 +93,14 @@ document.head.insertAdjacentHTML("beforeend",`<link rel="icon" href="${LOGO}">`)
 const KEY="gradecalc.v2",ISSUES="https://github.com/prankX02/gradecalculator/issues";
 const I=Object.fromEntries(Object.entries({
  list:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+ sync:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+ img:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
  disk:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
  reset:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
  calc:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/>',
  plus:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8M8 12h8"/>',
  chev:'<path d="m6 9 6 6 6-6"/>',
+ img:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
  gh:'<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/>'
 }).map(([k,v])=>[k,`<svg class="i" viewBox="0 0 24 24">${v}</svg>`]));
 
@@ -192,7 +196,7 @@ function classView(c){
   <label><input type="checkbox" id="bd" ${H.bd?"checked":""}>Show category breakdown</label>
   <label><input type="checkbox" id="pin" ${H.pin?"checked":""}>Pin chart to top of screen</label>
   <label><input type="checkbox" id="edit" ${H.edit?"checked":""}>Edit grades</label>
-  <div class="btns">${H.on?`<button data-act="reset">${I.reset}Reset</button><button data-act="target">${I.calc}Target Grade Calculator</button><button data-act="hypadd">${I.plus}Add Hypothetical Assignment</button>`:`<button data-act="itemadd">${I.plus}Add Assignment</button>`}</div></div>
+  <div class="btns">${H.on?`<button data-act="reset">${I.reset}Reset</button><button data-act="target">${I.calc}Target Grade Calculator</button><button data-act="hypadd">${I.plus}Add Hypothetical Assignment</button>`:`<button data-act="shotdlg">${I.img}Import screenshot</button><button data-act="shotdlg">${I.img}Import Screenshot</button><button data-act="itemadd">${I.plus}Add Assignment</button>`}</div></div>
   ${H.bd?`<div class="card"><b>Category breakdown</b>${c.cats.map((k,x)=>{const kg=G({cats:[k]},L.filter(i=>i.cat===k.id));
     return`<div class="row"><span class="dot" style="background:${PAL[x%8]}"></span><span style="flex:1">${esc(k.name)}</span><span class="mu">${k.w}% weight</span><b>${kg==null?"—":r(kg)+"%"}</b></div>`}).join("")||`<div class="mu">No categories yet.</div>`}</div>`:""}
   ${H.edit?`<div class="card"><b>Category weights</b><div class="mu" style="font-size:10.7px">Leave all weights at 0 to grade by total points.</div>
@@ -231,6 +235,49 @@ function readImp(f){if(!f)return;const m=$("#impmsg"),fr=new FileReader();
   catch(e){PEND=null;m.innerHTML=`<div class="warn">That file isn't a valid GradeCalculator export.</div>`}};
   fr.readAsText(f);
 }
+// ---- Import from a screenshot (needs the local helper and a .env with your model settings) ----
+let SHOT=null;
+function shotDlg(){SHOT=null;
+  open(`<h3 style="margin-top:0">Import from screenshot</h3>
+  <p style="margin-top:0">Choose a screenshot of your grade book's assignment table, or press Ctrl+V to paste one. The model reads it and you check the result before anything is added.</p>
+  <div class="warn"><b>Privacy:</b> the image is sent to an AI service to be read. Crop out your name, student ID and anything else personal first.</div>
+  <input type="file" id="shot" accept="image/*"><div id="shotmsg" style="margin-top:10px"></div>
+  <div class="acts"><button data-act="cancel">Close</button></div>`);
+}
+function toDataUrl(file){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(file);
+  im.onload=()=>{const k=Math.min(1,1600/im.width),cv=document.createElement("canvas");cv.width=im.width*k;cv.height=im.height*k;
+    cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);ok(cv.toDataURL("image/jpeg",.85))};
+  im.onerror=()=>no(new Error("That file isn't an image."));im.src=u})}
+async function readShot(file){
+  const m=$("#shotmsg");if(!file||!m)return;m.textContent="Reading screenshot… this can take up to a minute.";
+  try{
+    const res=await fetch("/api/screenshot",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({image:await toDataUrl(file)})});
+    const t=await res.text();
+    if(res.status===404||/^\s*<(!doctype|html)/i.test(t))throw new Error("The screenshot reader isn't available on this page. It works on the deployed site, or locally when you run `node server.js`.");
+    if(!res.ok)throw new Error(t.slice(0,300));
+    const o=JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1));
+    if(!Array.isArray(o.assignments)||!o.assignments.length)throw new Error("No assignments were found in that image.");
+    SHOT=o;
+    m.innerHTML=`<div style="max-height:240px;overflow:auto;font-size:12px;border:1px solid var(--line2);border-radius:8px;padding:6px 10px">${o.assignments.map(a=>
+      `<div>${esc(a.name)} · <span class="mu">${esc(a.category)}</span> · ${a.dropped?"dropped":a.earned==null?"not graded":esc(a.earned)+"/"+esc(a.possible)}</div>`).join("")}</div>
+      <p class="mu" style="font-size:12px">${o.assignments.length} assignments found${(o.categories||[]).length?`, plus ${o.categories.length} category weights`:""}. Check them against your screenshot.</p>
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="shot_r">Replace this class's current assignments (otherwise these are added)</label>
+      <div class="acts"><button class="p" data-act="shotok">Add to this class</button></div>`;
+  }catch(e){m.innerHTML=`<span class="dn">${esc(/fetch|NetworkError/i.test(e.message)?"Couldn't reach the screenshot reader. Check your connection and try again.":e.message)}</span>`}
+}
+function shotApply(c){
+  const o=SHOT;if(!o||!c)return;
+  const cat=n=>{n=String(n||"Assignments").trim();let k=c.cats.find(x=>x.name.toLowerCase()===n.toLowerCase());if(!k){k={id:uid(),name:n,w:0};c.cats.push(k)}return k};
+  (o.categories||[]).forEach(x=>{const w=parseFloat(x&&x.weight);if(x&&x.name&&w>=0)cat(x.name).w=w});
+  if($("#shot_r")&&$("#shot_r").checked)c.items=[];
+  const L=o.assignments.slice().reverse();                       // screenshot is newest first; the app stores oldest first
+  if(L.every(a=>/^\d{4}-\d\d-\d\d$/.test(a.date||"")))L.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+  L.forEach(a=>{const d=!!a.dropped,has=a.earned!=null&&a.earned!=="";
+    c.items.push({id:uid(),n:(a.name||"")+(d?` (dropped${has?`, scored ${a.earned}/${a.possible}`:""})`:""),cat:cat(a.category).id,
+      date:/^\d{4}-\d\d-\d\d$/.test(a.date||"")?a.date:"",e:d||!has?"":+a.earned,p:+a.possible||""})});
+  SHOT=null;dlg.close();
+}
+document.addEventListener("paste",e=>{const f=[...(e.clipboardData?e.clipboardData.files:[])].find(x=>x.type.startsWith("image/"));if(f&&$("#shot"))readShot(f)});
 // Score needed on the chosen hypothetical assignment (category and max points are set by the user).
 function tsolve(c,L){
   const t=H.tc,i=L.find(x=>x.id===t.sel&&x.hyp);if(!i)return null;
@@ -255,7 +302,7 @@ document.addEventListener("click",ev=>{
       if(id)S.classes.find(x=>x.id===id).name=n;else S.classes.push({id:uid(),name:n,sem:S.sem,cats:[{id:uid(),name:"Assignments",w:0}],items:[]});dlg.close()},
     delclass(){const k=S.classes.find(x=>x.id===id);ask(`Delete "${k.name}"? This permanently removes the class and all of its assignments.`,"delclassok",id)},
     delclassok(){S.classes=S.classes.filter(x=>x.id!==id);dlg.close()},
-    data(){dataDlg()},
+    data(){dataDlg()},shotdlg(){shotDlg()},shotok(){shotApply(c)},
     dl(){const b=new Blob([JSON.stringify({app:"gradecalculator",version:1,data:S},null,2)],{type:"application/json"}),a=document.createElement("a");
       a.href=URL.createObjectURL(b);a.download=`gradecalculator-backup-${today()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)},
     impok(){if(!PEND)return;S=norm(PEND);PEND=null;H=fresh();dlg.close()},
@@ -298,7 +345,7 @@ function upd(ev){
   if(live)live.focus();
 }
 document.addEventListener("input",upd);document.addEventListener("change",upd);
-document.addEventListener("change",e=>{if(e.target.id==="imp")readImp(e.target.files[0])});
+document.addEventListener("change",e=>{if(e.target.id==="imp")readImp(e.target.files[0]);if(e.target.id==="shot")readShot(e.target.files[0])});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="fn")dlg.querySelector("[data-act=saveclass]").click()});
 const tip=$("#tip");
 document.addEventListener("mouseover",e=>{const t=e.target.dataset&&e.target.dataset.t;
