@@ -151,6 +151,11 @@ dialog input[type=text]{display:block;width:100%;margin-top:4px;background:var(-
 .sl{font-size:15px;font-weight:700;padding:24px 14px 10px;color:var(--ink)}
 .sn{font-size:14.5px;font-weight:500;padding:0 14px 8px 48px}
 @media(max-width:760px){#side{width:auto}#app{margin-left:0}}
+.grid{margin-bottom:18px}
+#app{overflow-x:clip}
+.title{background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.title::before{content:"";position:absolute;inset:0 -100vw;z-index:-1;background:color-mix(in srgb,var(--bg) 40%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.title.hy::after{left:-100vw;right:-100vw}
 </style>
 </head>
 <body>
@@ -377,16 +382,22 @@ async function readShot(file){
       <div class="acts"><button class="p" data-act="shotok">Add to this class</button></div>`;
   }catch(e){m.innerHTML=`<span class="dn">${esc(/fetch|NetworkError/i.test(e.message)?"Couldn't reach the screenshot reader. Check your connection and try again.":e.message)}</span>`}
 }
+const okDate=d=>{if(!/^\d{4}-\d\d-\d\d$/.test(d||""))return false;const t=new Date(d+"T00:00:00Z");return !isNaN(t)&&t.toISOString().slice(0,10)===d};
+// Stable sort by date: dated items are ordered chronologically; undated items keep their current slots.
+function sortByDate(items){const idx=[],dated=[];items.forEach((it,i)=>{if(okDate(it.date)){idx.push(i);dated.push(it)}});
+  dated.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);idx.forEach((i,k)=>{items[i]=dated[k]})}
 function shotApply(c){
   const o=SHOT;if(!o||!c)return;
   const cat=n=>{n=String(n||"Assignments").trim();let k=c.cats.find(x=>x.name.toLowerCase()===n.toLowerCase());if(!k){k={id:uid(),name:n,w:0};c.cats.push(k)}return k};
   (o.categories||[]).forEach(x=>{const w=parseFloat(x&&x.weight);if(x&&x.name&&w>=0)cat(x.name).w=w});
   if($("#shot_r")&&$("#shot_r").checked)c.items=[];
   const L=o.assignments.slice().reverse();                       // screenshot is newest first; the app stores oldest first
-  if(L.every(a=>/^\d{4}-\d\d-\d\d$/.test(a.date||"")))L.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
-  L.forEach(a=>{const d=!!a.dropped,has=a.earned!=null&&a.earned!=="";
-    c.items.push({id:uid(),n:(a.name||"")+(d?` (dropped${has?`, scored ${a.earned}/${a.possible}`:""})`:""),cat:cat(a.category).id,
-      date:/^\d{4}-\d\d-\d\d$/.test(a.date||"")?a.date:"",e:d||!has?"":+a.earned,p:+a.possible||""})});
+  const mk=a=>{const d=!!a.dropped,has=a.earned!=null&&a.earned!=="";
+    return({id:uid(),n:(a.name||"")+(d?` (dropped${has?`, scored ${a.earned}/${a.possible}`:""})`:""),cat:cat(a.category).id,
+      date:okDate(a.date)?a.date:"",e:d||!has?"":+a.earned,p:+a.possible||""})};
+  L.filter(a=>okDate(a.date)).forEach(a=>c.items.push(mk(a)));
+  sortByDate(c.items);                                            // dated grades slot into the right place, even among existing ones
+  L.filter(a=>!okDate(a.date)).forEach(a=>c.items.push(mk(a)));    // grades with no date go at the end, as before
   SHOT=null;dlg.close();
 }
 document.addEventListener("paste",e=>{const f=[...(e.clipboardData?e.clipboardData.files:[])].find(x=>x.type.startsWith("image/"));if(f&&$("#shot"))readShot(f)});
